@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>Digital ID App</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    
+    <!-- Custom Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" class="modal-overlay">
+        <div class="modal-content glass-card">
+            <h3 id="modal-title">Confirm Action</h3>
+            <p id="modal-desc">Are you sure?</p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="modal-cancel">Cancel</button>
+                <button type="button" class="btn btn-danger btn-sm" id="modal-confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+    <!-- Student Management Modal (Admin) -->
+    <div id="student-modal" class="modal-overlay">
+        <div class="modal-content glass-card">
+            <div class="content-header-flex mb-2">
+                <h3 id="student-modal-title">Add New Student</h3>
+                <i class="ri-close-line" style="cursor: pointer; font-size: 1.5rem;" onclick="closeStudentModal()"></i>
+            </div>
+            <form id="student-form">
+                <input type="hidden" id="student-id">
+                <div class="form-group">
+                    <label for="modal-student-name">Full Name</label>
+                    <div class="input-with-icon">
+                        <i class="ri-user-line"></i>
+                        <input type="text" id="modal-student-name" placeholder="Manthan Singh Tomar" required>
+                    </div>
+                </div>
+                <div class="form-group" id="modal-roll-group">
+                    <label for="modal-student-roll">Roll Number</label>
+                    <div class="input-with-icon">
+                        <i class="ri-hashtag"></i>
+                        <input type="text" id="modal-student-roll" placeholder="S12345" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="modal-student-course">Course</label>
+                    <div class="input-with-icon">
+                        <i class="ri-book-read-line"></i>
+                        <input type="text" id="modal-student-course" placeholder="B.Tech CS" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="modal-student-contact">Contact</label>
+                    <div class="input-with-icon">
+                        <i class="ri-phone-line"></i>
+                        <input type="text" id="modal-student-contact" placeholder="+91 98XXX-XXXXX" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="modal-student-address">Address</label>
+                    <div class="input-with-icon">
+                        <i class="ri-map-pin-line"></i>
+                        <input type="text" id="modal-student-address" placeholder="Gwalior, M.P." required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label id="modal-photo-label">Photo</label>
+                    <div class="file-upload">
+                        <input type="file" id="modal-student-photo" accept="image/*" onchange="previewImage(this, 'modal-preview', 'modal-placeholder')">
+                        <label for="modal-student-photo" class="file-upload-label glass-card" style="padding: 1rem; min-height: 100px;">
+                            <img id="modal-preview" src="#" alt="Preview" class="upload-preview-img" style="display: none; width: 80px; height: 80px;">
+                            <div id="modal-placeholder" class="text-center">
+                                <i class="ri-camera-switch-line" style="font-size: 1.5rem; color: var(--primary);"></i>
+                                <p style="font-size: 0.75rem;">Upload Photo</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-actions mt-2">
+                    <button type="button" class="btn btn-outline" onclick="closeStudentModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="modal-submit-btn">
+                        <span>Save Student</span>
+                        <div class="loader"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Mobile & Desktop App Layout -->
+    <div class="app-layout">
+        
+        <!-- Desktop Sidebar -->
+        <aside class="desktop-sidebar glass-card">
+            <div class="sidebar-brand">
+                <i class="ri-fingerprint-line app-logo"></i>
+                <span class="app-name" style="color:white; font-size: 1.4rem;">Digital ID</span>
+            </div>
+            
+            <div class="sidebar-profile" id="sidebar-profile" style="display: none;">
+                <img src="https://via.placeholder.com/80" id="sidebar-avatar" class="sidebar-avatar" onerror="this.src='https://via.placeholder.com/80'">
+                <p id="sidebar-name" style="color:white; font-size: 0.9rem; font-weight: 500; margin-top:0.5rem;"></p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="sidebar-item active" id="desk-nav-home" onclick="navTo('dashboard')">
+                    <i class="ri-home-5-line"></i> <span>Home</span>
+                </a>
+                <a href="#" class="sidebar-item" id="desk-nav-id" onclick="navTo('idcard')">
+                    <i class="ri-badge-line"></i> <span>ID Card</span>
+                </a>
+                <a href="#" class="sidebar-item" id="desk-nav-admin" onclick="navTo('admin')">
+                    <i class="ri-shield-user-line"></i> <span>Admin</span>
+                </a>
+                <a href="#" class="sidebar-item" id="desk-nav-settings" onclick="navTo('settings')">
+                    <i class="ri-settings-4-line"></i> <span>Settings</span>
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main-wrapper">
+        
+        <!-- Top App Header -->
+        <header class="app-header glass-header" id="app-header">
+            <div class="header-left">
+                <i class="ri-fingerprint-line app-logo"></i>
+                <span class="app-name">Digital ID</span>
+            </div>
+            <div class="header-right" id="header-profile-btn" style="display: none;" onclick="showView('settings-view')">
+                <img src="https://via.placeholder.com/40" id="header-avatar" class="header-avatar" onerror="this.src='https://via.placeholder.com/40'">
+            </div>
+        </header>
+
+        <!-- Main Scrollable Content Area -->
+        <main class="app-main">
+            
+            <!-- Login View -->
+            <section id="login-view" class="view active">
+                <div class="card glass-card fade-in">
+                    <div class="card-header text-center">
+                        <div class="icon-wrapper">
+                            <i class="ri-user-smile-line"></i>
+                        </div>
+                        <h1>Welcome Back</h1>
+                        <p>Enter your roll number to access your ID</p>
+                    </div>
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label for="login-roll">Roll Number</label>
+                            <div class="input-with-icon">
+                                <i class="ri-id-card-line"></i>
+                                <input type="text" id="login-roll" placeholder="e.g. S12345" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="login-btn">
+                            <span>Sign In</span>
+                            <div class="loader"></div>
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="showView('register-view')">
+                            Create New Account
+                        </button>
+                        <div class="text-center mt-2">
+                            <a href="#" onclick="showView('admin-login-view')" style="color: var(--text-light); text-decoration: none; font-size: 0.85rem;"><i class="ri-shield-user-line"></i> Admin Login</a>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Register View -->
+            <section id="register-view" class="view">
+                <div class="card glass-card fade-in">
+                    <div class="card-header text-center">
+                        <div class="icon-wrapper">
+                            <i class="ri-user-add-line"></i>
+                        </div>
+                        <h1>Register</h1>
+                        <p>Create your digital student profile</p>
+                    </div>
+                    <form id="register-form">
+                        <div class="form-group">
+                            <label for="reg-name">Full Name</label>
+                            <div class="input-with-icon">
+                                <i class="ri-user-line"></i>
+                                <input type="text" id="reg-name" placeholder="Manthan Singh Tomar" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-roll">Roll Number</label>
+                            <div class="input-with-icon">
+                                <i class="ri-hashtag"></i>
+                                <input type="text" id="reg-roll" placeholder="e.g. 2301ECSB0XX" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-course">Course</label>
+                            <div class="input-with-icon">
+                                 <i class="ri-book-read-line"></i>
+                                 <input type="text" id="reg-course" placeholder="e.g. B.Tech CS" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-contact">Contact Number</label>
+                            <div class="input-with-icon">
+                                <i class="ri-phone-line"></i>
+                                <input type="text" id="reg-contact" placeholder="+91 9876543210" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-address">Address</label>
+                            <div class="input-with-icon">
+                                <i class="ri-map-pin-line"></i>
+                                <input type="text" id="reg-address" placeholder="City, State" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Student Photo</label>
+                            <div class="file-upload">
+                                <input type="file" id="reg-photo" accept="image/*" required onchange="previewImage(this, 'image-preview', 'upload-placeholder')">
+                                <label for="reg-photo" class="file-upload-label glass-card">
+                                    <img id="image-preview" src="#" alt="Preview" class="upload-preview-img" style="display: none;">
+                                    <div id="upload-placeholder" class="text-center">
+                                        <i class="ri-camera-lens-line" style="font-size: 2rem; color: var(--primary);"></i>
+                                        <p>Tap to upload photo</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="register-btn">
+                            <span>Register Now</span>
+                            <div class="loader"></div>
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="showView('login-view')">
+                            Back to Login
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Dashboard View -->
+            <section id="dashboard-view" class="view">
+                <div class="card glass-card profile-card fade-in">
+                    <div class="profile-header">
+                        <h1>Dashboard</h1>
+                        <i class="ri-logout-circle-line logout-icon-top" onclick="logout()" title="Logout"></i>
+                    </div>
+                    
+                    <div class="student-info" id="student-details">
+                        <!-- Dynamic injection -->
+                    </div>
+                    
+                    <div class="action-grid grid-2">
+                        <button type="button" class="btn btn-primary" id="generate-id-dash-btn" onclick="generateID()">
+                            <span><i class="ri-qr-code-line"></i> Generate ID Card</span>
+                            <div class="loader"></div>
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="showView('edit-profile-view'); prefillEditForm()">
+                            <span><i class="ri-edit-box-line"></i> Edit Profile</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Edit Profile View -->
+            <section id="edit-profile-view" class="view">
+                <div class="card glass-card fade-in">
+                    <div class="card-header text-center">
+                        <div class="icon-wrapper">
+                            <i class="ri-edit-circle-line"></i>
+                        </div>
+                        <h1>Edit Profile</h1>
+                        <p>Update your details</p>
+                    </div>
+                    <form id="edit-form">
+                        <div class="form-group">
+                            <label>Roll Number (Locked)</label>
+                            <div class="input-with-icon">
+                                <i class="ri-lock-2-line"></i>
+                                <input type="text" id="edit-roll" disabled style="background: var(--disabled-bg); cursor: not-allowed;">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-name">Full Name</label>
+                            <div class="input-with-icon">
+                                <i class="ri-user-line"></i>
+                                <input type="text" id="edit-name" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-course">Course</label>
+                            <div class="input-with-icon">
+                                <i class="ri-book-read-line"></i>
+                                <input type="text" id="edit-course" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-contact">Contact Number</label>
+                            <div class="input-with-icon">
+                                <i class="ri-phone-line"></i>
+                                <input type="text" id="edit-contact" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-address">Address</label>
+                            <div class="input-with-icon">
+                                <i class="ri-map-pin-line"></i>
+                                <input type="text" id="edit-address" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Update Photo (Optional)</label>
+                            <div class="file-upload">
+                                <input type="file" id="edit-photo" accept="image/*" onchange="previewImage(this, 'edit-image-preview', 'edit-upload-placeholder')">
+                                <label for="edit-photo" class="file-upload-label glass-card">
+                                    <img id="edit-image-preview" src="#" alt="Preview" class="upload-preview-img" style="display: none;">
+                                    <div id="edit-upload-placeholder" class="text-center">
+                                        <i class="ri-image-add-line" style="font-size: 2rem; color: var(--primary);"></i>
+                                        <p>Tap to change photo</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="edit-btn">
+                            <span>Save Changes</span>
+                            <div class="loader"></div>
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="showView('dashboard-view')">
+                            Cancel
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ID Card Display View -->
+            <section id="id-card-view" class="view">
+                <div class="card glass-card fade-in">
+                    <div class="card-header text-center">
+                        <div class="icon-wrapper" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">
+                            <i class="ri-verified-badge-fill" style="font-size: 2.2rem;"></i>
+                        </div>
+                        <h1>Digital ID</h1>
+                        <p>Ready to use</p>
+                    </div>
+                    <div class="id-card-wrapper">
+                        <div class="id-card-skeleton" id="id-card-skeleton">
+                            <div class="loader" style="display:block; border-top-color: var(--primary);"></div>
+                        </div>
+                        <img id="generated-id-img" src="" alt="ID Card" class="id-card-img" style="display:none;" onload="this.style.display='block'; document.getElementById('id-card-skeleton').style.display='none';">
+                    </div>
+                    <div class="action-grid grid-2 mt-2">
+                        <button type="button" id="download-btn" class="btn btn-primary">
+                            <i class="ri-download-cloud-2-line"></i> Download
+                        </button>
+                        <button type="button" class="btn btn-outline" id="back-to-dashboard-btn" onclick="showView('dashboard-view')">
+                            Back
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ADMIN SECTION VIEWS -->
+            
+            <!-- Admin Login View -->
+            <section id="admin-login-view" class="view">
+                <div class="card glass-card fade-in">
+                    <div class="card-header text-center">
+                        <div class="icon-wrapper admin-icon">
+                            <i class="ri-shield-keyhole-line"></i>
+                        </div>
+                        <h1>Admin Panel</h1>
+                        <p>Secure login for administrators</p>
+                    </div>
+                    <form id="admin-login-form">
+                        <div class="form-group">
+                            <label for="admin-user">Username</label>
+                            <div class="input-with-icon">
+                                <i class="ri-user-line"></i>
+                                <input type="text" id="admin-user" placeholder="Enter username" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-pass">Password</label>
+                            <div class="input-with-icon">
+                                <i class="ri-lock-password-line"></i>
+                                <input type="password" id="admin-pass" placeholder="Enter password" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="admin-login-btn">
+                            <span>Login as Admin</span>
+                            <div class="loader"></div>
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="showView('login-view')">
+                            Back to Student Login
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Admin Dashboard View -->
+            <section id="admin-dashboard-view" class="view">
+                <div class="fade-in">
+                    <!-- Dashboard Stats -->
+                    <div class="stats-grid mb-2">
+                        <div class="stat-card glass-card">
+                            <div class="stat-icon" style="background: rgba(99, 102, 241, 0.1); color: var(--primary);">
+                                <i class="ri-team-line"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="stat-total-students">0</h3>
+                                <p>Total Students</p>
+                            </div>
+                        </div>
+                        <div class="stat-card glass-card">
+                            <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">
+                                <i class="ri-id-card-line"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="stat-total-ids">0</h3>
+                                <p>IDs Generated</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card glass-card" style="padding: 1.5rem;">
+                        <div class="content-header-flex">
+                            <div class="header-title">
+                                <h2>Directory</h2>
+                                <p>Manage student records</p>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <button class="btn btn-primary btn-sm" onclick="openStudentModal('add')" style="width: auto; margin-top:0;">
+                                    <i class="ri-user-add-line"></i> Add Student
+                                </button>
+                                <button class="btn btn-outline btn-sm" onclick="logoutAdmin()" style="width: auto; margin-top:0;">
+                                    <i class="ri-logout-box-r-line"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="search-box input-with-icon mb-2">
+                            <i class="ri-search-line"></i>
+                            <input type="text" id="search-input" placeholder="Search by name or roll..." oninput="filterTable()">
+                        </div>
+                        
+                        <div class="table-container">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 40px;">#</th>
+                                        <th>Student</th>
+                                        <th>Details</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="students-table-body">
+                                    <!-- Dynamic injection -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section id="settings-view" class="view">
+                <div class="card glass-card fade-in">
+                    <div class="card-header text-center">
+                        <div class="icon-wrapper" style="color: var(--text);">
+                            <i class="ri-settings-4-line"></i>
+                        </div>
+                        <h1>Settings</h1>
+                        <p>App preferences</p>
+                    </div>
+                    
+                    <div class="settings-list">
+                        <div class="settings-item">
+                            <div class="settings-info">
+                                <h4>Dark Mode</h4>
+                                <p>Toggle dark interface</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="theme-toggle" onchange="toggleTheme(this)">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="settings-item" id="logout-setting-wrapper" style="display:none;">
+                            <div class="settings-info">
+                                <h4 style="color: var(--danger);">Logout</h4>
+                                <p>End your session</p>
+                            </div>
+                            <button class="btn btn-outline btn-sm action-icon-btn" onclick="logout()" style="color: var(--danger); border-color: rgba(239,68,68,0.3);">
+                                <i class="ri-logout-box-r-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="bottom-nav glass-nav" id="bottom-nav">
+            <a href="#" class="nav-item active" id="nav-home" onclick="navTo('dashboard')">
+                <i class="ri-home-5-line nav-icon"></i>
+                <i class="ri-home-5-fill nav-icon-active"></i>
+                <span>Home</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-id" onclick="navTo('idcard')">
+                <i class="ri-badge-line nav-icon"></i>
+                <i class="ri-badge-fill nav-icon-active"></i>
+                <span>ID Card</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-admin" onclick="navTo('admin')">
+                <i class="ri-shield-user-line nav-icon"></i>
+                <i class="ri-shield-user-fill nav-icon-active"></i>
+                <span>Admin</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-settings" onclick="navTo('settings')">
+                <i class="ri-settings-4-line nav-icon"></i>
+                <i class="ri-settings-4-fill nav-icon-active"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+        
+        </div> <!-- End of main-wrapper -->
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
